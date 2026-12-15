@@ -1,0 +1,2 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+import{l as e,v as t}from"./index-CGbbsa3b.js";import{Account as n}from"./Account-iHg8Ya9g.js";t();var r=e(),i=`/home/abujulaybeeb/Documents/VeraOS/src/pages/Danger.tsx`,a=()=>(0,r.jsxDEV)(n,{},void 0,!1,{fileName:i,lineNumber:6,columnNumber:10},void 0);export{a as Danger,a as default};

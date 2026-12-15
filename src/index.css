@@ -1,0 +1,130 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+:root {
+  /* VeraOS Deep Brown & Warm Orange Theme (Stellar Native) */
+  --color-background: #160c08;
+  --color-on-background: #fff8f0;
+  --color-surface: #21110b;
+  --color-surface-container-lowest: #120906;
+  --color-surface-container-low: #1b0e09;
+  --color-surface-container: #21110b;
+  --color-surface-container-high: #2c1710;
+  --color-surface-container-highest: #3a2015;
+  --color-surface-dim: #160c08;
+  --color-surface-bright: #4a2819;
+  --color-surface-variant: #3a2015;
+  --color-on-surface: #f3e5d5;
+  --color-on-surface-variant: #b9a99b;
+  --color-outline: #4a2b1d;
+  --color-outline-variant: #351e14;
+  --color-primary: #c96a2b;
+  --color-primary-container: #e08a3e;
+  --color-secondary: #e6a15a;
+  --color-secondary-container: #63361f;
+  --color-inverse-surface: #f3e5d5;
+  --color-inverse-on-surface: #160c08;
+}
+
+html.light, [data-theme="light"] {
+  /* Clean White / Black & White Technical Theme */
+  --color-background: #fbfbfd;
+  --color-on-background: #111216;
+  --color-surface: #ffffff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f5f6fa;
+  --color-surface-container: #edeef3;
+  --color-surface-container-high: #e2e4eb;
+  --color-surface-container-highest: #d5d8e2;
+  --color-surface-dim: #f3f4f8;
+  --color-surface-bright: #ffffff;
+  --color-surface-variant: #e4e6ed;
+  --color-on-surface: #0f1115;
+  --color-on-surface-variant: #3f4452;
+  --color-outline: #6b7280;
+  --color-outline-variant: #9ca3af;
+  --color-primary: #ea580c;
+  --color-primary-container: #ff5708;
+  --color-secondary: #d97706;
+  --color-secondary-container: #f59e0b;
+  --color-inverse-surface: #121318;
+  --color-inverse-on-surface: #ffffff;
+}
+
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-background);
+    color: var(--color-on-surface);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  body {
+    overscroll-behavior: none;
+  }
+}
+
+/* Hide scrollbars for clean technical aesthetic */
+::-webkit-scrollbar {
+  display: none;
+}
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.bg-grid-tech {
+  background-size: 24px 24px;
+  background-image: linear-gradient(to right, rgba(255, 181, 156, 0.03) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(255, 181, 156, 0.03) 1px, transparent 1px);
+}
+
+html.light .bg-grid-tech {
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+}
+
+/* In light mode, map white opacity border utilities to crisp dark borders */
+html.light .border-white\/5 {
+  border-color: rgba(0, 0, 0, 0.07) !important;
+}
+html.light .border-white\/10 {
+  border-color: rgba(0, 0, 0, 0.12) !important;
+}
+html.light .border-white\/15 {
+  border-color: rgba(0, 0, 0, 0.18) !important;
+}
+html.light .border-white\/20 {
+  border-color: rgba(0, 0, 0, 0.24) !important;
+}
+html.light .border-white\/30 {
+  border-color: rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Header and card blur adjustments in light mode */
+html.light .bg-surface\/85 {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+}
+html.light .bg-surface-container-lowest\/80 {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+}
+html.light .shadow-2xl {
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.12) !important;
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+

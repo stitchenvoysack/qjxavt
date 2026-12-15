@@ -1,0 +1,158 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+import { supabase, isSupabaseConfigured, Profile } from "../lib/supabase";
+
+// In-memory cache to prevent duplicate database round-trips during login burst
+const profileCache = new Map<string, { profile: Profile; timestamp: number }>();
+const CACHE_TTL_MS = 60_000;
+
+export const supabaseAuthService = {
+  /**
+   * Initiate real Google OAuth sign-in flow via Supabase Auth
+   */
+  async signInWithGoogle(): Promise<{ error: Error | null }> {
+    if (!isSupabaseConfigured) {
+      return {
+        error: new Error(
+          "Supabase credentials (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY) are not configured. Please add them to your environment."
+        ),
+      };
+    }
+
+    try {
+      const redirectUri =
+        typeof window !== "undefined"
+          ? `${window.location.origin}/auth/callback`
+          : "http://localhost:3000/auth/callback";
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: redirectUri,
+          queryParams: {
+            access_type: "offline",
+          },
+        },
+      });
+
+      if (error) throw error;
+      return { error: null };
+    } catch (err: any) {
+      console.error("[supabaseAuthService] Google OAuth error:", err);
+      return { error: err instanceof Error ? err : new Error(String(err)) };
+    }
+  },
+
+  /**
+   * Sign out and clear active Supabase session
+   */
+  async signOut(): Promise<void> {
+    profileCache.clear();
+    if (isSupabaseConfigured) {
+      try {
+        await supabase.auth.signOut();
+      } catch (err) {
+        console.warn("[supabaseAuthService] Error during sign out:", err);
+      }
+    }
+  },
+
+  /**
+   * Ensure user profile exists in public.profiles table (cached to avoid redundant queries)
+   */
+  async syncUserProfile(user: any): Promise<Profile | null> {
+    if (!isSupabaseConfigured || !user?.id) return null;
+
+    // Check fast cache first
+    const cached = profileCache.get(user.id);
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+      return cached.profile;
+    }
+
+    try {
+      // 1. Try to fetch existing profile
+      const { data: existing, error: fetchErr } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (existing && !fetchErr) {
+        const prof = existing as Profile;
+        profileCache.set(user.id, { profile: prof, timestamp: Date.now() });
+        return prof;
+      }
+
+      // 2. Insert new profile if not found
+      const email = user.email || "";
+      const fullName =
+        user.user_metadata?.full_name ||
+        user.user_metadata?.name ||
+        (email ? email.split("@")[0] : "Operator");
+      const avatarUrl = user.user_metadata?.avatar_url || user.user_metadata?.picture || null;
+      const apiKey = `vera_live_${Math.random().toString(36).slice(2, 10)}_${Math.random().toString(36).slice(2, 10)}`;
+
+      const { data: inserted, error: insertErr } = await supabase
+        .from("profiles")
+        .insert({
+          id: user.id,
+          email,
+          full_name: fullName,
+          avatar_url: avatarUrl,
+          role: "operator",
+          api_key: apiKey,
+        })
+        .select()
+        .single();
+
+      if (insertErr) {
+        console.warn("[supabaseAuthService] Error inserting profile:", insertErr.message);
+        return null;
+      }
+
+      const prof = inserted as Profile;
+      profileCache.set(user.id, { profile: prof, timestamp: Date.now() });
+      return prof;
+    } catch (err) {
+      console.error("[supabaseAuthService] syncUserProfile failed:", err);
+      return null;
+    }
+  },
+
+  /**
+   * Fetch user profile from Supabase
+   */
+  async getProfile(userId: string): Promise<Profile | null> {
+    if (!isSupabaseConfigured) return null;
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", userId)
+        .maybeSingle();
+
+      if (error || !data) return null;
+      return data as Profile;
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * Update profile fields in Supabase
+   */
+  async updateProfile(
+    userId: string,
+    updates: { full_name?: string; role?: string; stellar_wallet?: string }
+  ): Promise<boolean> {
+    if (!isSupabaseConfigured) return false;
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ ...updates, updated_at: new Date().toISOString() })
+        .eq("id", userId);
+      return !error;
+    } catch {
+      return false;
+    }
+  },
+};
